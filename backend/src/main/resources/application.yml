@@ -1,0 +1,164 @@
+spring:
+  application:
+    name: rdam-backend
+
+  # Perfil activo por defecto
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  # ======================== DESHABILITAR REDIS EN DEV ========================
+  # Redis no es necesario para desarrollo. Comentar en producción si se usa caché.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+  # ======================== BASE DE DATOS ========================
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/rdam_dev?useSSL=false&serverTimezone=America/Argentina/Buenos_Aires&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:rdam_user}
+    password: ${DB_PASSWORD:rdam_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: RdamHikariPool
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # ======================== JPA ========================
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway gestiona el schema, JPA solo valida
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        default_batch_fetch_size: 20
+    open-in-view: false
+
+  # ======================== FLYWAY (MIGRACIONES) ========================
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+
+  # ======================== EMAIL ========================
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS_ENABLE:false}
+            required: ${MAIL_STARTTLS_REQUIRED:false}
+
+  # ======================== REDIS ========================
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+  # ======================== THYMELEAF ========================
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    cache: true
+
+# ======================== SERVER ========================
+server:
+  port: ${PORT:8080}
+  servlet:
+    context-path: /api
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# ======================== JWT ========================
+jwt:
+  secret: ${JWT_SECRET:cambia-este-secret-en-produccion-debe-tener-64-caracteres-minimo}
+  expiration: ${JWT_EXPIRATION_MS:86400000}    # 24 horas en ms
+  refresh-expiration: ${JWT_REFRESH_MS:604800000} # 7 días en ms
+
+# ======================== STORAGE (MinIO / S3 / local) ========================
+storage:
+  provider: ${STORAGE_PROVIDER:local}          # local | minio | s3
+  local:
+    path: ${STORAGE_LOCAL_PATH:uploads}
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+    bucket: ${MINIO_BUCKET:rdam-storage}
+  s3:
+    access-key: ${AWS_ACCESS_KEY_ID:}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:}
+    bucket: ${AWS_S3_BUCKET:rdam-storage-prod}
+    region: ${AWS_REGION:us-east-1}
+  signed-url-expiration: ${STORAGE_SIGNED_URL_EXPIRATION_HOURS:1}
+
+# ======================== PASARELA DE PAGO (PlusPagos) ========================
+payment:
+  pluspagos:
+    merchant-guid: ${PLUSPAGOS_MERCHANT_GUID:test-merchant-001}
+    secret-key: ${PLUSPAGOS_SECRET_KEY:clave-secreta-campus-2026}
+    url: ${PLUSPAGOS_URL:http://localhost:3000}
+  gateway:
+    callback-url: ${PASARELA_CALLBACK_URL:http://localhost:8080/api/webhooks/pago-confirmado}
+    payment-expiration-days: 7
+
+
+# ======================== EMAIL REMITENTE ========================
+app:
+  email:
+    from: ${EMAIL_FROM:noreply@rdam.gob.ar}
+    from-name: ${EMAIL_FROM_NAME:RDAM - Gestión Digital}
+  url:
+    frontend: ${FRONTEND_URL:http://localhost:5173}
+    backend: ${BACKEND_URL:http://localhost:8080}
+
+# ======================== SWAGGER / OpenAPI ========================
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /docs
+    tags-sorter: alpha
+    operations-sorter: alpha
+  info:
+    title: RDAM API
+    description: Sistema de Gestión de Solicitudes y Certificados Digitales
+    version: 1.0.0
+
+# ======================== ACTUATOR / HEALTH ========================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+
+# ======================== LOGGING ========================
+logging:
+  level:
+    root: INFO
+    com.i2t.rdam: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/rdam-backend.log

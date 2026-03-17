@@ -1,0 +1,59 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:rdam_test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+  flyway:
+    enabled: false
+
+  mail:
+    host: localhost
+    port: 1025
+    username: test@test.com
+    password: test
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+jwt:
+  secret: clave-secreta-de-test-con-minimo-64-caracteres-para-tests-de-integracion
+  expiration: 3600000
+
+storage:
+  provider: local
+  local:
+    path: target/test-uploads
+
+app:
+  email:
+    from: test@rdam.gob.ar
+    from-name: RDAM Test
+  url:
+    frontend: http://localhost:5173
+    backend: http://localhost:8080
+
+payment:
+  pluspagos:
+    merchant-guid: test-merchant
+    secret-key: test-secret-key
+    url: http://localhost:3000
+  gateway:
+    callback-url: http://localhost:8080/api/webhooks/pago-confirmado
+    payment-expiration-days: 7
+
+logging:
+  level:
+    root: WARN
+    com.i2t.rdam: INFO

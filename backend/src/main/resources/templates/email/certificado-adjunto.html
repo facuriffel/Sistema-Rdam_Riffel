@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>RDAM - Certificado Emitido</title>
+</head>
+
+<body
+    style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+
+    <div style="text-align: center; margin-bottom: 20px;">
+        <h2 style="color: #0056b3;">Registro de Deudores Alimentarios Morosos</h2>
+    </div>
+
+    <p>Hola <strong th:text="${nombre}">Usuario</strong>,</p>
+
+    <p>¡Buenas noticias! Tu certificado ha sido emitido con éxito y se encuentra adjunto a este correo en formato PDF.
+    </p>
+    <p>Este documento cuenta con validez oficial y ha sido procesado por el <strong>RDAM</strong>.</p>
+
+    <p>Podés descargar copias adicionales de tu certificado en cualquier momento ingresando al sistema desde tu perfil:
+    </p>
+
+    <div style="text-align: center; margin: 30px 0;">
+        <a th:href="${loginUrl}"
+            style="background-color: #0056b3; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold;">
+            Ingresar al RDAM
+        </a>
+    </div>
+
+    <p style="margin-top: 40px; font-size: 0.9em; color: #666;">
+        Este es un mensaje automático, por favor no respondas a esta dirección.<br />
+        Ministerio de Modernización - Gobierno Nacional
+    </p>
+
+</body>
+
+</html>

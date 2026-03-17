@@ -1,0 +1,37 @@
+# Perfil de PRODUCCIÓN - Sobreescribe valores de application.yml
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+
+server:
+  port: ${PORT:8080}
+
+logging:
+  level:
+    root: WARN
+    com.i2t.rdam: INFO
+    org.hibernate.SQL: WARN
+
+springdoc:
+  swagger-ui:
+    enabled: false   # Deshabilitar Swagger en producción
+  api-docs:
+    enabled: false

@@ -1,0 +1,45 @@
+# ======================== JAVA / MAVEN ========================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+.mvn/wrapper/maven-wrapper.jar
+
+# ======================== SPRING BOOT ========================
+HELP.md
+*.log
+logs/
+
+# ======================== ENTORNO ========================
+.env
+*.env
+!.env.example
+
+# ======================== IDE ========================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docobj
+.classpath
+.project
+.settings/
+*.launch
+
+# ======================== OS ========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ======================== DOCKER ========================
+# (No ignorar docker-compose.yml, es parte del proyecto)
+
+# ======================== TESTS ========================
+/test-results/
+/coverage/

@@ -1,0 +1,675 @@
+{
+    "info": {
+        "name": "RDAM API — Campus 2026",
+        "description": "Colección completa de la API del Sistema RDAM (Gestión de Solicitudes y Certificados Digitales).\n\n## Setup\n1. Importar el environment `RDAM_ENV_local.json`\n2. Ejecutar `Auth / Login Admin` para obtener el token\n3. El token se guarda automáticamente en la variable `adminToken`",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "_exporter_id": "rdam-campus-2026"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8080/api"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "adminToken",
+            "value": ""
+        },
+        {
+            "key": "ciudadanoToken",
+            "value": ""
+        },
+        {
+            "key": "solicitudId",
+            "value": ""
+        },
+        {
+            "key": "tipoCertId",
+            "value": "1"
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Login Admin",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.token) {",
+                                    "  pm.collectionVariables.set('adminToken', 'Bearer ' + body.token);",
+                                    "  pm.collectionVariables.set('token', 'Bearer ' + body.token);",
+                                    "  pm.test('Login exitoso', () => pm.response.to.have.status(200));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/auth/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"admin@rdam.gob.ar\",\n  \"password\": \"Admin1234!\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Login Ciudadano",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.token) {",
+                                    "  pm.collectionVariables.set('ciudadanoToken', 'Bearer ' + body.token);",
+                                    "  pm.test('Login ciudadano OK', () => pm.response.to.have.status(200));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/auth/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"ciudadano@ejemplo.com\",\n  \"password\": \"Password123!\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Registro Ciudadano",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/auth/registro-ciudadano",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Perez\",\n  \"email\": \"ciudadano@ejemplo.com\",\n  \"password\": \"Password123!\",\n  \"cuil\": \"20123456789\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Recuperar Password",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/recuperar-password?email=ciudadano@ejemplo.com",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "recuperar-password"
+                            ],
+                            "query": [
+                                {
+                                    "key": "email",
+                                    "value": "ciudadano@ejemplo.com"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Resetear Password",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/resetear-password?token=TOKEN_AQUI&nuevaPassword=NuevoPass123!",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "resetear-password"
+                            ],
+                            "query": [
+                                {
+                                    "key": "token",
+                                    "value": "TOKEN_AQUI"
+                                },
+                                {
+                                    "key": "nuevaPassword",
+                                    "value": "NuevoPass123!"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Me (usuario autenticado)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{token}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/auth/me"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tipos de Certificado",
+            "item": [
+                {
+                    "name": "Listar activos (público)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.length > 0) {",
+                                    "  pm.collectionVariables.set('tipoCertId', body[0].id);",
+                                    "}",
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{baseUrl}}/tipos-certificado"
+                    }
+                },
+                {
+                    "name": "Obtener por ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{baseUrl}}/tipos-certificado/{{tipoCertId}}"
+                    }
+                },
+                {
+                    "name": "Crear (ADMIN)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/tipos-certificado",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Certificado de Buena Conducta Test\",\n  \"descripcion\": \"Acredita buena conducta\",\n  \"montoArancel\": 350.00,\n  \"documentosRequeridos\": [\"DNI frente\", \"DNI dorso\"]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar (ADMIN)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/tipos-certificado/{{tipoCertId}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Antecedentes Penales\",\n  \"descripcion\": \"Certificado actualizado\",\n  \"montoArancel\": 550.00,\n  \"documentosRequeridos\": [\"DNI frente\", \"DNI dorso\", \"Foto carnet\"]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Desactivar (ADMIN)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/tipos-certificado/{{tipoCertId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Solicitudes",
+            "item": [
+                {
+                    "name": "Crear solicitud (CIUDADANO)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.id) {",
+                                    "  pm.collectionVariables.set('solicitudId', body.id);",
+                                    "}",
+                                    "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{ciudadanoToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/solicitudes",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"tipoCertificadoId\": {{tipoCertId}}\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Mis solicitudes (CIUDADANO)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{ciudadanoToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/solicitudes/mis-solicitudes?page=0&size=10&sort=createdAt,desc",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "solicitudes",
+                                "mis-solicitudes"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "0"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "createdAt,desc"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Subir documentos (CIUDADANO)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{ciudadanoToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/solicitudes/{{solicitudId}}/documentos",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "archivos",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Iniciar pago (CIUDADANO)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{ciudadanoToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/solicitudes/{{solicitudId}}/iniciar-pago"
+                    }
+                },
+                {
+                    "name": "Obtener por ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{token}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/solicitudes/{{solicitudId}}"
+                    }
+                },
+                {
+                    "name": "Dashboard (ADMIN/REVISOR)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/solicitudes/dashboard?estado=PENDIENTE_REVISION&page=0&size=20",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "solicitudes",
+                                "dashboard"
+                            ],
+                            "query": [
+                                {
+                                    "key": "estado",
+                                    "value": "PENDIENTE_REVISION"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "0"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "20"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Mis asignadas (REVISOR)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{token}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/solicitudes/mis-asignadas"
+                    }
+                },
+                {
+                    "name": "Tomar revisión (REVISOR)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/solicitudes/{{solicitudId}}/tomar"
+                    }
+                },
+                {
+                    "name": "Aprobar solicitud (REVISOR)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/solicitudes/{{solicitudId}}/aprobar"
+                    }
+                },
+                {
+                    "name": "Rechazar solicitud (REVISOR)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/solicitudes/{{solicitudId}}/rechazar?motivo=La documentación presentada no cumple con los requisitos mínimos establecidos",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "solicitudes",
+                                "{{solicitudId}}",
+                                "rechazar"
+                            ],
+                            "query": [
+                                {
+                                    "key": "motivo",
+                                    "value": "La documentación presentada no cumple con los requisitos mínimos establecidos"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Emitir certificado (REVISOR)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/solicitudes/{{solicitudId}}/emitir"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Usuarios",
+            "item": [
+                {
+                    "name": "Mi perfil",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{token}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/usuarios/me"
+                    }
+                },
+                {
+                    "name": "Cambiar mi contraseña",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{token}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/usuarios/me/cambiar-password",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"passwordActual\": \"Admin1234!\",\n  \"passwordNuevo\": \"NuevoAdmin2026!\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Listar todos (ADMIN)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/usuarios"
+                    }
+                },
+                {
+                    "name": "Listar revisores",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/usuarios/revisores"
+                    }
+                },
+                {
+                    "name": "Crear revisor (ADMIN)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/usuarios/revisor",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Ana\",\n  \"apellido\": \"García\",\n  \"email\": \"ana.garcia@rdam.gob.ar\",\n  \"passwordTemporal\": \"Temporal123!\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Activar usuario (ADMIN)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/usuarios/2/activar"
+                    }
+                },
+                {
+                    "name": "Desactivar usuario (ADMIN)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{adminToken}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/usuarios/2/desactivar"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Webhooks (Pasarela de Pago)",
+            "item": [
+                {
+                    "name": "Simular pago exitoso (REALIZADA)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Signature",
+                                "value": "hmac-test-signature"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/webhooks/pago-confirmado",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"Tipo\": \"PAGO\",\n  \"TransaccionPlataformaId\": \"PP-999888777\",\n  \"TransaccionComercioId\": \"TXN-1-1234567890\",\n  \"Monto\": \"50000\",\n  \"EstadoId\": \"3\",\n  \"Estado\": \"REALIZADA\",\n  \"FechaProcesamiento\": \"2026-03-04T15:00:00.000Z\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Simular pago rechazado",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Signature",
+                                "value": "hmac-test-signature"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/webhooks/pago-confirmado",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"Tipo\": \"PAGO\",\n  \"TransaccionPlataformaId\": \"PP-999888778\",\n  \"TransaccionComercioId\": \"TXN-1-1234567890\",\n  \"Monto\": \"50000\",\n  \"EstadoId\": \"4\",\n  \"Estado\": \"RECHAZADA\",\n  \"FechaProcesamiento\": \"2026-03-04T15:05:00.000Z\"\n}"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

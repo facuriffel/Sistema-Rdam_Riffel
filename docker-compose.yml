@@ -1,0 +1,173 @@
+# =====================================================================
+# Docker Compose — Infraestructura de desarrollo RDAM
+# Levanta: MySQL 8, MinIO (S3-compatible), Redis, MailHog
+#
+# Uso:
+#   docker compose up -d          # Levantar todo
+#   docker compose down           # Bajar todo (conserva datos)
+#   docker compose down -v        # Bajar todo + borrar volúmenes
+# =====================================================================
+
+services:
+
+  # ======================== BASE DE DATOS ========================
+  db:
+    image: mysql:8.0
+    container_name: rdam-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: rdam_dev
+      MYSQL_USER: rdam_user
+      MYSQL_PASSWORD: rdam_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - rdam-network
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-urdam_user", "-prdam_pass" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ======================== MINIO (Almacenamiento S3-compatible) ========================
+  minio:
+    image: minio/minio:latest
+    container_name: rdam-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000" # API S3
+      - "9001:9001" # Consola web
+    volumes:
+      - minio_data:/data
+    networks:
+      - rdam-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Crea el bucket automáticamente al iniciar
+  minio-init:
+    image: minio/mc:latest
+    container_name: rdam-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c " mc alias set local http://minio:9000 minioadmin minioadmin; mc mb --ignore-existing local/rdam-storage; mc anonymous set none local/rdam-storage; echo 'MinIO bucket rdam-storage creado'; "
+    networks:
+      - rdam-network
+
+  # ======================== REDIS (Rate limiting / Cache — opcional en dev) ========================
+  redis:
+    image: redis:7-alpine
+    container_name: rdam-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - rdam-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ======================== MAILHOG (Servidor de email para desarrollo) ========================
+  # Captura todos los emails y los muestra en una UI web
+  # UI: http://localhost:8025
+  # SMTP: localhost:1025
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: rdam-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+    networks:
+      - rdam-network
+
+  # ======================== ADMINER (DB GUI - solo dev) ========================
+  adminer:
+    image: adminer:latest
+    container_name: rdam-adminer
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    depends_on:
+      - db
+    networks:
+      - rdam-network
+
+  # ======================== BACKEND (Spring Boot) ========================
+  backend:
+    build: ./backend
+    container_name: rdam-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_URL=jdbc:mysql://db:3306/rdam_dev?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Argentina/Buenos_Aires
+      - DB_USERNAME=rdam_user
+      - DB_PASSWORD=rdam_pass
+      - MAIL_HOST=mailhog
+      - MAIL_PORT=1025
+      - MINIO_ENDPOINT=http://minio:9000
+      - PLUSPAGOS_URL=http://payments:3000
+      - FRONTEND_URL=http://localhost:5173
+      - BACKEND_URL=http://localhost:8080
+      - STORAGE_PROVIDER=local
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - rdam-network
+
+  # ======================== FRONTEND (React) ========================
+  frontend:
+    build: ./frontend
+    container_name: rdam-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - rdam-network
+
+  # ======================== PAYMENTS MOCK (Node.js) ========================
+  payments:
+    build: ./pasarela-campus-2026/pluspagos-mock-simple
+    container_name: rdam-payments-mock
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    networks:
+      - rdam-network
+
+# ======================== VOLÚMENES ========================
+volumes:
+  mysql_data:
+    driver: local
+  minio_data:
+    driver: local
+  redis_data:
+    driver: local
+
+# ======================== RED ========================
+networks:
+  rdam-network:
+    driver: bridge

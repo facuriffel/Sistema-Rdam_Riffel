@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a5276, #2e86c1);
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: white;
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .body {
+            padding: 40px 30px;
+        }
+
+        .body h2 {
+            color: #1a5276;
+            font-size: 20px;
+            margin: 0 0 8px;
+        }
+
+        .body p {
+            color: #555;
+            line-height: 1.7;
+            margin: 0 0 14px;
+            font-size: 15px;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2e86c1;
+            border-radius: 6px;
+            padding: 16px 20px;
+            margin: 20px 0;
+        }
+
+        .info-box p {
+            margin: 4px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .info-box strong {
+            color: #1a5276;
+        }
+
+        .estado {
+            display: inline-block;
+            background: #2e86c1;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2e86c1;
+            color: white;
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            margin: 16px 0;
+        }
+
+        .obs {
+            background: #fffbf0;
+            border: 1px solid #f39c12;
+            border-radius: 6px;
+            padding: 14px 20px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .footer {
+            background: #f4f6f9;
+            padding: 24px 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ RDAM</h1>
+        </div>
+        <div class="body">
+            <h2>Hola, <span th:text="${nombre}">Usuario</span></h2>
+            <p>El estado de tu solicitud se actualizó:</p>
+
+            <div class="info-box">
+                <p><strong>Solicitud:</strong> <span th:text="${numeroSolicitud}">RDAM-2026-00001</span></p>
+                <p><strong>Certificado:</strong> <span th:text="${tipoCertificado}">Antecedentes Penales</span></p>
+                <p><strong>Nuevo estado:</strong> <span class="estado" th:text="${estado}">APROBADA</span></p>
+            </div>
+
+            <div class="obs" th:if="${observacion != null and !#strings.isEmpty(observacion)}">
+                <p th:text="${observacion}">Observación del revisor...</p>
+            </div>
+
+            <a th:href="${solicitudUrl}" class="btn">Ver mi solicitud →</a>
+        </div>
+        <div class="footer">
+            <p>RDAM — Sistema de Gestión Digital</p>
+        </div>
+    </div>
+</body>
+
+</html>
